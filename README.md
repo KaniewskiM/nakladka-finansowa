@@ -2,6 +2,16 @@
 
 Lekka nakładka na pulpit pokazująca kursy wybranych aktywów i walut. Aplikacja odświeża notowania, pozwala zmieniać przezroczystość i położenie okna oraz otwierać wykresy. Wersja mobilna udostępnia podobny podgląd w przeglądarce lokalnej sieci.
 
+## Zrzuty ekranu
+
+Widok nakładki z notowaniami:
+
+![Nakładka Finansowa — notowania](screenshots/widget.png)
+
+Widok wykresu historycznego:
+
+![Nakładka Finansowa — wykres](screenshots/chart.png)
+
 ## Funkcje
 
 - BTC/PLN, BTC/USD, USD/PLN, EUR/PLN, ropa Brent, złoto, ETH/PLN, NASDAQ i S&P 500
