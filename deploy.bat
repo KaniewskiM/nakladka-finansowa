@@ -2,12 +2,12 @@
 :: ========================================================
 :: JEDNORAZOWY SETUP - Kopiuje biblioteki Qt obok .exe
 :: Po uruchomieniu tego skryptu mozesz uruchamiac
-:: PriceWidget.exe bezposrednio (dwuklik).
+:: NakladkaFinansowa.exe bezposrednio (dwuklik).
 :: ========================================================
 
 set "WINDEPLOYQT=C:\Qt\6.10.2\mingw_64\bin\windeployqt.exe"
-set "EXE_DEBUG=%~dp0build\Desktop_Qt_6_10_2_MinGW_64_bit-Debugowa\PriceWidget.exe"
-set "EXE_RELEASE=%~dp0build\Desktop_Qt_6_10_2_MinGW_64_bit-Profil_wydania\PriceWidget.exe"
+set "EXE_DEBUG=%~dp0build\Desktop_Qt_6_10_2_MinGW_64_bit-Debugowa\NakladkaFinansowa.exe"
+set "EXE_RELEASE=%~dp0build\Desktop_Qt_6_10_2_MinGW_64_bit-Profil_wydania\NakladkaFinansowa.exe"
 
 echo Szukam skompilowanego pliku exe...
 
@@ -21,7 +21,7 @@ if exist "%EXE_DEBUG%" (
 )
 
 echo.
-echo [BLAD] Nie znaleziono PriceWidget.exe!
+echo [BLAD] Nie znaleziono NakladkaFinansowa.exe!
 echo Najpierw skompiluj projekt w Qt Creatorze (Ctrl+B).
 echo.
 pause
@@ -47,7 +47,7 @@ if %ERRORLEVEL% neq 0 (
 echo.
 echo ========================================================
 echo  GOTOWE! Biblioteki zostaly skopiowane.
-echo  Mozesz teraz uruchamiac PriceWidget.exe bezposrednio
+echo  Mozesz teraz uruchamiac NakladkaFinansowa.exe bezposrednio
 echo  (dwukrotne klikniecie na plik .exe).
 echo ========================================================
 echo.

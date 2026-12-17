@@ -1,7 +1,5 @@
 import json
-import mimetypes
 import os
-import random
 import socket
 import time
 import urllib.parse
