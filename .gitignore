@@ -1,0 +1,5 @@
+build/
+.qtcreator/
+__pycache__/
+*.pyc
+video_debug.log

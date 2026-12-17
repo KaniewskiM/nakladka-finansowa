@@ -1,0 +1,8 @@
+{
+  "name": "Nakładka Finansowa",
+  "short_name": "Finanse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0e12",
+  "theme_color": "#0d0e12"
+}

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090a0f" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Nakładka Finansowa</title>
+  <style>
+    :root {
+      --bg: #07080c;
+      --card: rgba(19, 21, 29, 0.88);
+      --row-bg: rgba(255, 255, 255, 0.025);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8f9fc;
+      --muted: rgba(235, 240, 255, 0.48);
+      --green: #00e676;
+      --green-bg: rgba(0, 230, 118, 0.14);
+      --red: #ff3b5c;
+      --red-bg: rgba(255, 59, 92, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(120% 60% at 50% -10%, rgba(0, 230, 118, 0.10) 0%, rgba(0, 0, 0, 0) 60%),
+        radial-gradient(90% 50% at 100% 0%, rgba(56, 189, 248, 0.08) 0%, rgba(0, 0, 0, 0) 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 430px; /* iPhone 15 Pro */
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 16px) + 10px) 14px calc(env(safe-area-inset-bottom, 16px) + 22px);
+    }
+
+    /* Górny pasek aplikacji */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(180deg, #ffffff 0%, #c8d0e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .live-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn.accent {
+      background: rgba(0, 230, 118, 0.14);
+      border-color: rgba(0, 230, 118, 0.32);
+      color: var(--green);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.spinning {
+      animation: spin 0.6s linear;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Karta z kursami */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 55px rgba(0, 0, 0, 0.55);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .row:active {
+      background: rgba(255, 255, 255, 0.07);
+      transform: scale(0.985);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .b-btc { background: rgba(247, 147, 26, 0.16); color: #f7931a; border: 1px solid rgba(247, 147, 26, 0.28); }
+    .b-eth { background: rgba(138, 146, 255, 0.16); color: #9ea6ff; border: 1px solid rgba(138, 146, 255, 0.28); }
+    .b-usd { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.28); }
+    .b-eur { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.28); }
+    .b-oil { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.28); }
+    .b-gold { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.28); }
+    .b-idx { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.26); }
+
+    .name-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.2px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pill.up { background: var(--green-bg); color: var(--green); }
+    .pill.down { background: var(--red-bg); color: var(--red); }
+    .pill.flat { background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+
+    .hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+    }
+
+    /* Overlay & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .overlay.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+
+    /* Chart Bottom-Sheet Modal */
+    .chart-modal {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(180deg, #161822 0%, #101219 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 28px 70px rgba(0, 0, 0, 0.8);
+      animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .chart-price-big {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ranges {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 12px 0 14px;
+      scrollbar-width: none;
+    }
+
+    .ranges::-webkit-scrollbar {
+      display: none;
+    }
+
+    .range-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .range-btn.active {
+      background: var(--green-bg);
+      border-color: rgba(0, 230, 118, 0.5);
+      color: var(--green);
+    }
+
+    canvas#chartCanvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">Nakładka Finansowa</div>
+        <div class="live-row">
+          <span class="live-dot"></span>
+          <span>LIVE ·</span>
+          <span id="updatedAt">--:--:--</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="refreshBtn" title="Odśwież">↻</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="list" id="assetList"></div>
+    </div>
+
+    <div class="hint">Dotknij dowolny kurs, aby otworzyć wykres · Auto-odświeżanie 60s</div>
+  </div>
+
+  <!-- Nakładka wykresu -->
+  <div class="overlay" id="chartOverlay">
+    <div class="chart-modal">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title" id="chartTitle">Wykres</div>
+          <div class="chart-price-big" id="chartBigPrice">---</div>
+          <div class="chart-sub" id="chartHoverInfo">Przesuń palcem po wykresie</div>
+        </div>
+        <button class="icon-btn" id="closeChartBtn">✕</button>
+      </div>
+      <div class="ranges" id="rangeButtons">
+        <button class="range-btn" data-range="24h">24h</button>
+        <button class="range-btn" data-range="7d">7d</button>
+        <button class="range-btn active" data-range="30d">30d</button>
+        <button class="range-btn" data-range="3mo">3M</button>
+        <button class="range-btn" data-range="6mo">6M</button>
+        <button class="range-btn" data-range="1y">1R</button>
+        <button class="range-btn" data-range="10y">10L</button>
+      </div>
+      <canvas id="chartCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const assetListEl = document.getElementById("assetList");
+    const updatedAtEl = document.getElementById("updatedAt");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const chartOverlay = document.getElementById("chartOverlay");
+    const chartTitleEl = document.getElementById("chartTitle");
+    const chartBigPriceEl = document.getElementById("chartBigPrice");
+    const chartHoverEl = document.getElementById("chartHoverInfo");
+    const canvas = document.getElementById("chartCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let currentChartAsset = null;
+    let currentRange = "30d";
+    let chartPoints = [];
+
+    function getAssetMeta(name) {
+      if (name.includes("BTC")) return { icon: "₿", cls: "b-btc", sub: "Bitcoin" };
+      if (name.includes("ETH")) return { icon: "Ξ", cls: "b-eth", sub: "Ethereum" };
+      if (name.includes("USD/PLN")) return { icon: "$", cls: "b-usd", sub: "Dolar amerykański" };
+      if (name.includes("EUR/PLN")) return { icon: "€", cls: "b-eur", sub: "Euro" };
+      if (name.includes("Brent")) return { icon: "BR", cls: "b-oil", sub: "Ropa naftowa" };
+      if (name.includes("Złoto")) return { icon: "Au", cls: "b-gold", sub: "Kurs NBP · 1g" };
+      if (name.includes("NASDAQ")) return { icon: "NQ", cls: "b-idx", sub: "Indeks USA" };
+      if (name.includes("SP500")) return { icon: "SP", cls: "b-idx", sub: "S&P 500 USA" };
+      return { icon: "•", cls: "b-idx", sub: "Rynek" };
+    }
+
+    async function loadPrices(force = false) {
+      if (force) {
+        refreshBtn.classList.add("spinning");
+        setTimeout(() => refreshBtn.classList.remove("spinning"), 620);
+      }
+      try {
+        const res = await fetch("/api/prices" + (force ? "?force=1" : ""));
+        const data = await res.json();
+        updatedAtEl.textContent = data.updatedAt || "--:--:--";
+        assetListEl.innerHTML = "";
+        (data.assets || []).forEach(asset => {
+          const meta = getAssetMeta(asset.name);
+          const row = document.createElement("div");
+          row.className = "row";
+          const cls = asset.changePercent > 0.001 ? "up" : (asset.changePercent < -0.001 ? "down" : "flat");
+          const arrow = asset.changePercent > 0.001 ? "▲" : (asset.changePercent < -0.001 ? "▼" : "•");
+          row.innerHTML = `
+            <div class="row-left">
+              <div class="badge ${meta.cls}">${meta.icon}</div>
+              <div class="name-col">
+                <div class="name">${asset.name}</div>
+                <div class="sub">${meta.sub}</div>
+              </div>
+            </div>
+            <div class="row-right">
+              <div class="price">${asset.formattedPrice}</div>
+              <div class="pill ${cls}">${arrow} ${asset.formattedChange || "0.00%"}</div>
+            </div>
+          `;
+          row.addEventListener("click", () => openChart(asset));
+          assetListEl.appendChild(row);
+        });
+      } catch (e) {
+        updatedAtEl.textContent = "Brak połączenia";
+      }
+    }
+
+    function openChart(asset) {
+      currentChartAsset = asset;
+      chartTitleEl.textContent = asset.name;
+      chartBigPriceEl.textContent = asset.formattedPrice;
+      chartOverlay.classList.add("open");
+      fetchChart();
+    }
+
+    async function fetchChart() {
+      if (!currentChartAsset) return;
+      chartHoverEl.textContent = "Ładowanie danych...";
+      const url = `/api/chart?ticker=${encodeURIComponent(currentChartAsset.ticker)}&range=${encodeURIComponent(currentRange)}&isNbpGold=${currentChartAsset.isNbpGold ? "1" : "0"}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        chartPoints = data.points || [];
+        drawChart(-1);
+      } catch (e) {
+        chartHoverEl.textContent = "Błąd pobierania wykresu";
+      }
+    }
+
+    function drawChart(hoverIdx) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!chartPoints.length) {
+        chartHoverEl.textContent = "Brak danych historycznych";
+        return;
+      }
+
+      const prices = chartPoints.map(p => p.p);
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const span = (maxP - minP) || 1;
+
+      const padL = 6, padR = 54, padT = 12, padB = 16;
+      const cw = w - padL - padR;
+      const ch = h - padT - padB;
+
+      const isUp = prices[prices.length - 1] >= prices[0];
+      const color = isUp ? "#00e676" : "#ff3b5c";
+
+      const totalChange = ((prices[prices.length - 1] - prices[0]) / prices[0]) * 100;
+      if (hoverIdx >= 0 && hoverIdx < chartPoints.length) {
+        const pt = chartPoints[hoverIdx];
+        chartBigPriceEl.textContent = pt.p.toFixed(2);
+        chartHoverEl.textContent = `Data: ${pt.t}`;
+      } else {
+        chartBigPriceEl.textContent = currentChartAsset ? currentChartAsset.formattedPrice : prices[prices.length - 1].toFixed(2);
+        chartHoverEl.textContent = `Zmiana (${currentRange}): ${totalChange >= 0 ? "+" : ""}${totalChange.toFixed(2)}%`;
+      }
+
+      // Siatka i etykiety po prawej stronie
+      ctx.font = "600 10px -apple-system, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.42)";
+      ctx.textAlign = "left";
+      for (let step = 0; step <= 3; step++) {
+        const y = padT + (step / 3) * ch;
+        const val = maxP - (step / 3) * span;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + cw, y);
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillText(val >= 1000 ? val.toFixed(0) : val.toFixed(2), padL + cw + 6, y + 3);
+      }
+
+      const getX = i => padL + (i / Math.max(1, chartPoints.length - 1)) * cw;
+      const getY = p => padT + (1 - (p - minP) / span) * ch;
+
+      ctx.beginPath();
+      chartPoints.forEach((pt, i) => {
+        const x = getX(i), y = getY(pt.p);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.lineTo(getX(chartPoints.length - 1), padT + ch);
+      ctx.lineTo(getX(0), padT + ch);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+      grad.addColorStop(0, isUp ? "rgba(0,230,118,0.28)" : "rgba(255,59,92,0.28)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      if (hoverIdx >= 0 && hoverIdx < chartPoints.length) {
+        const hx = getX(hoverIdx);
+        const hy = getY(chartPoints[hoverIdx].p);
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, padT + ch);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    function handleChartPointer(clientX) {
+      if (!chartPoints.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const cw = rect.width - 60;
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left - 6) / Math.max(1, cw)));
+      const idx = Math.round(rel * (chartPoints.length - 1));
+      drawChart(idx);
+    }
+
+    canvas.addEventListener("touchmove", e => {
+      if (e.touches.length) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener("mousemove", e => handleChartPointer(e.clientX));
+    canvas.addEventListener("mouseleave", () => drawChart(-1));
+    canvas.addEventListener("touchend", () => drawChart(-1));
+
+    document.getElementById("rangeButtons").addEventListener("click", e => {
+      const btn = e.target.closest(".range-btn");
+      if (!btn) return;
+      document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentRange = btn.dataset.range;
+      fetchChart();
+    });
+
+    document.getElementById("closeChartBtn").addEventListener("click", () => {
+      chartOverlay.classList.remove("open");
+    });
+    chartOverlay.addEventListener("click", e => {
+      if (e.target === chartOverlay) chartOverlay.classList.remove("open");
+    });
+
+    refreshBtn.addEventListener("click", () => loadPrices(true));
+
+    loadPrices();
+    setInterval(() => loadPrices(false), 60000);
+  </script>
+</body>
+</html>
